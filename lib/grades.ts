@@ -25,7 +25,7 @@ const ENGLISH_FAIL_TEXT = /^(?:fail|failed)$/iu;
 
 export const NORWEGIAN_PASS_ALTERNATIVES: readonly PassKey[] = ['passB'];
 export const ENGLISH_PASS_ALTERNATIVES: readonly PassKey[] = ['passApproved', 'passP'];
-export const GODKJENT_PASS_ALTERNATIVES: readonly PassKey[] = ['passG'];
+export const PASSED_CARDS_AS_FAIL_DECOYS: readonly PassKey[] = ['passG'];
 
 export type GradeClassification =
   | { kind: 'resolved'; key: CardKey; passAlternatives: readonly PassKey[] }
@@ -55,7 +55,7 @@ export function classifyGradeText(gradeText: string): GradeClassification | null
   if (resolved) {
     const [, key] = resolved;
     const passAlternatives =
-      key === 'fail' ? GODKJENT_PASS_ALTERNATIVES : NORWEGIAN_PASS_ALTERNATIVES;
+      key === 'fail' ? PASSED_CARDS_AS_FAIL_DECOYS : NORWEGIAN_PASS_ALTERNATIVES;
     return { key, kind: 'resolved', passAlternatives };
   }
   if (NOT_PASS_TEXT.test(text)) {
