@@ -3,7 +3,7 @@
 Browser extension (Chrome and Firefox, built with WXT) that hides grades on https://fsweb.no/studentweb/resultater.jsf and replaces each one with an "Open case" button. Opening the case plays a case-opening animation and reveals the grade.
 
 > [!NOTE]
-> **[AI:X](https://0rwx.com/)** AI is used to write and edit code for this extension. However extremely strict linting and testing rules ensure optimalcode, in addition everything is tested through use befoe merge.
+> **[AI:X](https://0rwx.com/)** AI is used to write and edit code for this extension. However, strict linting and testing rules keep the code quality high, and every change is tested in real use before it is merged.
 
 ## Installation
 
