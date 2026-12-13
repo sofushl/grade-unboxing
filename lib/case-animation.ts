@@ -14,10 +14,18 @@ interface PlayCaseInput {
   readonly span: HTMLElement;
   readonly realGrade: string;
   readonly sound: CaseSound;
+  readonly onEscape: (event: KeyboardEvent) => void;
 }
 
-async function playCase({ overlay, span, realGrade, sound }: PlayCaseInput): Promise<void> {
+async function playCase({
+  onEscape,
+  overlay,
+  span,
+  realGrade,
+  sound,
+}: PlayCaseInput): Promise<void> {
   const wheel = await resolveWheel(span, realGrade);
+  document.removeEventListener('keydown', onEscape);
   if (!overlay.isConnected) {
     sound.dispose();
     return;
@@ -36,5 +44,13 @@ export function openCase(span: HTMLElement, realGrade: string): void {
   overlay.innerHTML = OVERLAY_HTML;
   document.body.append(overlay);
 
-  void playCase({ overlay, realGrade, sound: new CaseSound(), span });
+  const onEscape = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') {
+      document.removeEventListener('keydown', onEscape);
+      overlay.remove();
+    }
+  };
+  document.addEventListener('keydown', onEscape);
+
+  void playCase({ onEscape, overlay, realGrade, sound: new CaseSound(), span });
 }
