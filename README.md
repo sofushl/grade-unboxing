@@ -8,11 +8,24 @@ Browser extension (Chrome and Firefox, built with WXT) that hides grades on http
 ## Installation
 
 1. Build the package: `bun run zip` (Chrome) or `bun run zip:firefox` (Firefox).
-2. Unzip `.output/grade-unboxing-1.3.0-chrome.zip` (or `...-firefox.zip`) into a folder.
+2. Unzip `.output/grade-unboxing-*-chrome.zip` (or `.output/grade-unboxing-*-firefox.zip`) into a folder.
 3. Load the folder:
    - Chrome: `chrome://extensions` → enable "Developer mode" → "Load unpacked".
    - Firefox: `about:debugging#/runtime/this-firefox` → "Load Temporary Add-on…" → select `manifest.json` in the folder.
 4. Open https://fsweb.no/studentweb/resultater.jsf and log in.
+
+### Firefox: unsigned install (permanent)
+
+Temporary add-ons are removed when Firefox restarts. To keep the extension between restarts, install the unsigned zip:
+
+1. Open `about:config` and accept the warning.
+2. Search for `xpinstall.signatures.required` and set it to `false`.
+3. Open `about:addons` → gear icon → "Install Add-on From File…" → select `.output/grade-unboxing-*-firefox.zip`.
+
+Notes:
+
+- Firefox Developer Edition, Nightly and unbranded builds honour this preference. Firefox Release and Beta ignore it and reject unsigned add-ons. Use "Load Temporary Add-on" there instead.
+- The preference does not affect add-ons that are already signed.
 
 ## Commands
 
