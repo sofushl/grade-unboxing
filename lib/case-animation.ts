@@ -24,14 +24,21 @@ async function playCase({
   realGrade,
   sound,
 }: PlayCaseInput): Promise<void> {
-  const wheel = await resolveWheel(span, realGrade);
-  document.removeEventListener('keydown', onEscape);
-  if (!overlay.isConnected) {
+  try {
+    const wheel = await resolveWheel(span, realGrade);
+    document.removeEventListener('keydown', onEscape);
+    if (!overlay.isConnected) {
+      sound.dispose();
+      return;
+    }
+    const roll = new CaseRoll({ overlay, realGrade, sound, span, wheel });
+    roll.start();
+  } catch (error) {
+    document.removeEventListener('keydown', onEscape);
+    overlay.remove();
     sound.dispose();
-    return;
+    throw error;
   }
-  const roll = new CaseRoll({ overlay, realGrade, sound, span, wheel });
-  roll.start();
 }
 
 export function openCase(span: HTMLElement, realGrade: string): void {
