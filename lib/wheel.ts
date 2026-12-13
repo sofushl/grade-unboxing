@@ -7,6 +7,9 @@ import {
 import type { CardKey, PassKey } from './grades';
 import { fetchScaleLabels } from './histogram';
 
+const RESULT_ROW_SELECTOR = '.col6Resultat';
+const SCALE_BUTTON_SELECTOR = 'button.statistikkButton';
+
 export interface Wheel {
   readonly finalKey: CardKey | null;
   readonly passAlternatives: readonly PassKey[];
@@ -18,8 +21,8 @@ async function resolveFromScale(
 ): Promise<Wheel> {
   const statsButton =
     span
-      .closest<HTMLElement>('.col6Resultat')
-      ?.querySelector<HTMLButtonElement>('button.statistikkButton') ?? null;
+      .closest<HTMLElement>(RESULT_ROW_SELECTOR)
+      ?.querySelector<HTMLButtonElement>(SCALE_BUTTON_SELECTOR) ?? null;
   const labels = statsButton ? await fetchScaleLabels(statsButton).catch(() => null) : null;
   if (labels === null) {
     return { finalKey: 'fail', passAlternatives: fallbackAlternatives };
