@@ -1,4 +1,5 @@
 const HISTOGRAM_RENDER_TARGET = 'histogramPopup:popup';
+const REQUEST_TIMEOUT_MS = 5000;
 const JSON_STRING_PATTERN = /var jsonString\s*=\s*'(?<json>[^']*)'/u;
 const LABEL_PATTERN = /"x":\s*"(?<label>[^"]+)"/gu;
 
@@ -63,6 +64,7 @@ export async function fetchScaleLabels(statsButton: HTMLButtonElement): Promise<
     credentials: 'same-origin',
     headers: { 'Faces-Request': 'partial/ajax', 'X-Requested-With': 'XMLHttpRequest' },
     method: 'POST',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
     return null;

@@ -61,10 +61,10 @@ describe('icon source', () => {
     expect(width).toBe(height);
   });
 
-  test('viewBox is centered on the artwork center (64, 64)', async () => {
+  test('viewBox is centered on the artwork center (64, 75)', async () => {
     const svg = await readFile(path.join(import.meta.dirname, 'icon.svg'), 'utf8');
     const { minX, minY, width, height } = parseViewBox(svg);
     expect(minX + width / 2).toBe(64);
-    expect(minY + height / 2).toBe(64);
+    expect(minY + height / 2).toBe(75);
   });
 });

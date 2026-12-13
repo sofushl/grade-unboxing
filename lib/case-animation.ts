@@ -14,16 +14,31 @@ interface PlayCaseInput {
   readonly span: HTMLElement;
   readonly realGrade: string;
   readonly sound: CaseSound;
+  readonly onEscape: (event: KeyboardEvent) => void;
 }
 
-async function playCase({ overlay, span, realGrade, sound }: PlayCaseInput): Promise<void> {
-  const wheel = await resolveWheel(span, realGrade);
-  if (!overlay.isConnected) {
+async function playCase({
+  onEscape,
+  overlay,
+  span,
+  realGrade,
+  sound,
+}: PlayCaseInput): Promise<void> {
+  try {
+    const wheel = await resolveWheel(span, realGrade);
+    document.removeEventListener('keydown', onEscape);
+    if (!overlay.isConnected) {
+      sound.dispose();
+      return;
+    }
+    const roll = new CaseRoll({ overlay, realGrade, sound, span, wheel });
+    roll.start();
+  } catch (error) {
+    document.removeEventListener('keydown', onEscape);
+    overlay.remove();
     sound.dispose();
-    return;
+    throw error;
   }
-  const roll = new CaseRoll({ overlay, realGrade, sound, span, wheel });
-  roll.start();
 }
 
 export function openCase(span: HTMLElement, realGrade: string): void {
@@ -36,5 +51,13 @@ export function openCase(span: HTMLElement, realGrade: string): void {
   overlay.innerHTML = OVERLAY_HTML;
   document.body.append(overlay);
 
-  void playCase({ overlay, realGrade, sound: new CaseSound(), span });
+  const onEscape = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') {
+      document.removeEventListener('keydown', onEscape);
+      overlay.remove();
+    }
+  };
+  document.addEventListener('keydown', onEscape);
+
+  void playCase({ onEscape, overlay, realGrade, sound: new CaseSound(), span });
 }

@@ -3,11 +3,11 @@ import {
   cardImageUrl,
   classifyGradeText,
   ENGLISH_PASS_ALTERNATIVES,
-  GODKJENT_PASS_ALTERNATIVES,
   isLetterGrade,
   isPassFailKey,
   isPassKey,
   NORWEGIAN_PASS_ALTERNATIVES,
+  PASSED_CARDS_AS_FAIL_DECOYS,
   passKeyForScaleLabel,
 } from './grades';
 
@@ -43,12 +43,12 @@ describe('classifyGradeText', () => {
     expect(classifyGradeText('Ikke godkjent')).toEqual({
       key: 'fail',
       kind: 'resolved',
-      passAlternatives: GODKJENT_PASS_ALTERNATIVES,
+      passAlternatives: PASSED_CARDS_AS_FAIL_DECOYS,
     });
     expect(classifyGradeText('ikkje godkjend')).toEqual({
       key: 'fail',
       kind: 'resolved',
-      passAlternatives: GODKJENT_PASS_ALTERNATIVES,
+      passAlternatives: PASSED_CARDS_AS_FAIL_DECOYS,
     });
   });
 
