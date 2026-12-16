@@ -36,13 +36,13 @@ function createCard(
   artworkUrl: (cardKey: CardKey) => string,
 ): HTMLElement {
   const card = document.createElement('div');
-  card.className = 'gu-card';
+  card.className = 'case-reel-card';
   if (key === null) {
     card.textContent = fallbackLabel;
     return card;
   }
   const image = document.createElement('img');
-  image.className = 'gu-card-img';
+  image.className = 'case-reel-card-image';
   image.alt = key;
   image.src = artworkUrl(key);
   card.append(image);
@@ -72,10 +72,10 @@ export class CaseRoll {
   public constructor(context: CaseRunContext) {
     this.context = context;
     const { overlay } = context;
-    this.panel = requireElement(overlay, '.gu-panel');
-    this.stage = requireElement(overlay, '.gu-stage');
-    this.rail = requireElement(overlay, '.gu-rail');
-    this.skipButton = requireElement(overlay, '.gu-skip');
+    this.panel = requireElement(overlay, '.case-dialog');
+    this.stage = requireElement(overlay, '.case-viewport');
+    this.rail = requireElement(overlay, '.case-reel');
+    this.skipButton = requireElement(overlay, '.case-skip-button');
 
     const { cards, revealIndex } = buildSequence(
       context.wheel.finalKey,
@@ -85,7 +85,7 @@ export class CaseRoll {
       this.rail.append(createCard(key, context.realGrade, context.artworkUrl));
     }
     this.revealIndex = revealIndex;
-    this.railCards = [...this.rail.querySelectorAll<HTMLElement>('.gu-card')];
+    this.railCards = [...this.rail.querySelectorAll<HTMLElement>('.case-reel-card')];
 
     const [first, second] = this.railCards;
     this.stepWidth = first && second ? second.offsetLeft - first.offsetLeft : 0;
@@ -120,7 +120,7 @@ export class CaseRoll {
     const cardCenter = position * this.stepWidth + cardWidth / 2;
     this.rail.style.transform = `translateX(${this.stage.clientWidth / 2 - cardCenter}px)`;
     for (const [cardIndex, card] of this.railCards.entries()) {
-      card.classList.toggle('gu-card-current', cardIndex === position);
+      card.classList.toggle('is-current', cardIndex === position);
     }
   }
 
@@ -157,10 +157,10 @@ export class CaseRoll {
     this.centerOn(this.revealIndex);
 
     this.context.span.textContent = this.context.realGrade;
-    this.context.span.classList.add('gu-revealed');
+    this.context.span.classList.add('grade-revealed');
     const finalCard = this.railCards[this.revealIndex];
     if (finalCard) {
-      finalCard.classList.add('gu-card-selected');
+      finalCard.classList.add('is-winner');
       burstConfetti(this.stage, this.panel);
     }
     this.sound.reveal();

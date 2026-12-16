@@ -2,7 +2,7 @@ import { openCase } from '../animation/case-animation';
 import type { GradeSite } from '../site';
 import OPEN_BUTTON_CSS from './open-button.css?raw';
 
-const PROCESSED_ATTRIBUTE = 'unboxed';
+const PROCESSED_ATTRIBUTE = 'gradeMarked';
 
 function keepClasses(span: HTMLElement, classes: readonly string[]): void {
   if (classes.length === 0) {

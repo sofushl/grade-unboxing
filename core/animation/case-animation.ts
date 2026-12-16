@@ -60,7 +60,7 @@ async function playCase({
 }
 
 export function openCase(site: GradeSite, span: HTMLElement, realGrade: string): void {
-  if (document.querySelector('.gu-overlay')) {
+  if (document.querySelector('.case-overlay')) {
     return;
   }
 

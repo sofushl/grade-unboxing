@@ -4,13 +4,13 @@
   }
 }
 
-.col6Resultat .infoLinje span:not([data-unboxed]) {
+.col6Resultat .infoLinje span:not([data-grade-marked]) {
   visibility: hidden;
 }
 
 .col6Resultat:has(
-    .infoLinje span:not(.gu-revealed):not(:empty),
-    .infoLinje span[data-unboxed]:not(.gu-revealed)
+    .infoLinje span:not(.grade-revealed):not(:empty),
+    .infoLinje span[data-grade-marked]:not(.grade-revealed)
   )
   button.statistikkButton {
   display: none;

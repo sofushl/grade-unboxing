@@ -19,14 +19,14 @@ export function burstConfetti(target: HTMLElement, host: HTMLElement): void {
 
   const pieces = Array.from({ length: PIECE_COUNT }, (_, index) => {
     const piece = document.createElement('div');
-    piece.className = 'gu-confetti';
+    piece.className = 'case-confetti';
     piece.style.background = COLORS[index % COLORS.length] ?? '';
     piece.style.left = `${x}px`;
     piece.style.top = `${y}px`;
-    piece.style.setProperty('--gu-dx', `${(Math.random() * 2 - 1) * SPREAD_X_PX}px`);
-    piece.style.setProperty('--gu-rise', `${-randomBetween(RISE_MIN_PX, RISE_RANGE_PX)}px`);
-    piece.style.setProperty('--gu-fall', `${randomBetween(FALL_MIN_PX, FALL_RANGE_PX)}px`);
-    piece.style.setProperty('--gu-spin', `${Math.random() * 720 - 360}deg`);
+    piece.style.setProperty('--case-dx', `${(Math.random() * 2 - 1) * SPREAD_X_PX}px`);
+    piece.style.setProperty('--case-rise', `${-randomBetween(RISE_MIN_PX, RISE_RANGE_PX)}px`);
+    piece.style.setProperty('--case-fall', `${randomBetween(FALL_MIN_PX, FALL_RANGE_PX)}px`);
+    piece.style.setProperty('--case-spin', `${Math.random() * 720 - 360}deg`);
     piece.style.animationDelay = `${Math.random() * 0.06}s`;
     host.append(piece);
     return piece;
