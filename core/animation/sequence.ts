@@ -1,5 +1,5 @@
-import { isPassFailKey, isPassKey, LETTER_GRADES } from '../grades/grades';
-import type { CardKey, LetterGrade, PassFailKey, PassKey } from '../grades/grades';
+import { isPassFailKey, isPassKey, LETTER_GRADES } from '../grades/card-model';
+import type { CardKey, LetterGrade, PassFailKey, PassKey } from '../grades/card-model';
 
 const MIN_CARDS_BEFORE_REVEAL = 40;
 const MAX_CARDS_BEFORE_REVEAL = 50;
@@ -48,7 +48,7 @@ function randomPassAlternative(finalKey: PassFailKey, alternatives: readonly Pas
   if (isPassKey(finalKey)) {
     return finalKey;
   }
-  return alternatives[randomInt(0, alternatives.length - 1)] ?? 'passB';
+  return alternatives[randomInt(0, alternatives.length - 1)] ?? finalKey;
 }
 
 function passFailFiller(

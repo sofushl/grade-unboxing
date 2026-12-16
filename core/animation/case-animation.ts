@@ -36,13 +36,20 @@ async function playCase({
       const labels = await site.loadScaleLabels(span);
       return labels;
     };
-    const wheel = await resolveWheel(realGrade, loadLabels);
+    const wheel = await resolveWheel(site.vocabulary, realGrade, loadLabels);
     document.removeEventListener('keydown', onEscape);
     if (!overlay.isConnected) {
       sound.dispose();
       return;
     }
-    const roll = new CaseRoll({ overlay, realGrade, sound, span, wheel });
+    const roll = new CaseRoll({
+      artworkUrl: site.artworkUrl,
+      overlay,
+      realGrade,
+      sound,
+      span,
+      wheel,
+    });
     roll.start();
   } catch (error) {
     document.removeEventListener('keydown', onEscape);

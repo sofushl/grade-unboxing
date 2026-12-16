@@ -1,7 +1,5 @@
-import { browser } from 'wxt/browser';
 import { burstConfetti } from './confetti';
-import { cardImageUrl } from '../grades/grades';
-import type { CardKey } from '../grades/grades';
+import type { CardKey } from '../grades/card-model';
 import { buildSequence } from './sequence';
 import type { CaseSound } from './sound';
 import type { Wheel } from '../grades/wheel';
@@ -21,6 +19,7 @@ export interface CaseRunContext {
   readonly realGrade: string;
   readonly wheel: Wheel;
   readonly sound: CaseSound;
+  readonly artworkUrl: (key: CardKey) => string;
 }
 
 function requireElement(root: ParentNode, selector: string): HTMLElement {
@@ -31,7 +30,11 @@ function requireElement(root: ParentNode, selector: string): HTMLElement {
   return element;
 }
 
-function createCard(key: CardKey | null, fallbackLabel: string): HTMLElement {
+function createCard(
+  key: CardKey | null,
+  fallbackLabel: string,
+  artworkUrl: (cardKey: CardKey) => string,
+): HTMLElement {
   const card = document.createElement('div');
   card.className = 'gu-card';
   if (key === null) {
@@ -41,7 +44,7 @@ function createCard(key: CardKey | null, fallbackLabel: string): HTMLElement {
   const image = document.createElement('img');
   image.className = 'gu-card-img';
   image.alt = key;
-  image.src = browser.runtime.getURL(cardImageUrl(key));
+  image.src = artworkUrl(key);
   card.append(image);
   return card;
 }
@@ -79,7 +82,7 @@ export class CaseRoll {
       context.wheel.passAlternatives,
     );
     for (const key of cards) {
-      this.rail.append(createCard(key, context.realGrade));
+      this.rail.append(createCard(key, context.realGrade, context.artworkUrl));
     }
     this.revealIndex = revealIndex;
     this.railCards = [...this.rail.querySelectorAll<HTMLElement>('.gu-card')];

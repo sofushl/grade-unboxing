@@ -1,10 +1,5 @@
-import {
-  classifyGradeText,
-  isLetterGrade,
-  NORWEGIAN_PASS_ALTERNATIVES,
-  passKeyForScaleLabel,
-} from './grades';
-import type { CardKey, PassKey } from './grades';
+import { isLetterGrade } from './card-model';
+import type { CardKey, GradeVocabulary, PassKey } from './card-model';
 
 export interface Wheel {
   readonly finalKey: CardKey | null;
@@ -14,12 +9,13 @@ export interface Wheel {
 export function wheelFromScaleLabels(
   labels: readonly string[] | null,
   fallbackAlternatives: readonly PassKey[],
+  vocabulary: GradeVocabulary,
 ): Wheel {
-  const scalePassKeys = (labels ?? [])
-    .map((label) => passKeyForScaleLabel(label))
+  const scale = labels ?? [];
+  const scalePassKeys = scale
+    .map((label) => vocabulary.passKeyForScaleLabel(label))
     .filter((key): key is PassKey => key !== null);
-  const hasLetter = (labels ?? []).some((label) => isLetterGrade(label.trim()));
-  if (hasLetter) {
+  if (scale.some((label) => isLetterGrade(label.trim()))) {
     return { finalKey: 'F', passAlternatives: fallbackAlternatives };
   }
   if (scalePassKeys.length > 0) {
@@ -29,16 +25,17 @@ export function wheelFromScaleLabels(
 }
 
 export async function resolveWheel(
+  vocabulary: GradeVocabulary,
   realGrade: string,
   loadLabels: () => Promise<readonly string[] | null>,
 ): Promise<Wheel> {
-  const classification = classifyGradeText(realGrade);
+  const classification = vocabulary.classifyGradeText(realGrade);
   if (classification === null) {
-    return { finalKey: null, passAlternatives: NORWEGIAN_PASS_ALTERNATIVES };
+    return { finalKey: null, passAlternatives: vocabulary.defaultPassAlternatives };
   }
   if (classification.kind === 'resolved') {
     return { finalKey: classification.key, passAlternatives: classification.passAlternatives };
   }
   const labels = await loadLabels().catch(() => null);
-  return wheelFromScaleLabels(labels, classification.passAlternatives);
+  return wheelFromScaleLabels(labels, classification.passAlternatives, vocabulary);
 }

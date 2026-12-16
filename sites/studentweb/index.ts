@@ -1,4 +1,6 @@
 import type { GradeSite } from '../../core/site';
+import { studentwebArtworkUrl } from './artwork';
+import { studentwebVocabulary } from './grade-vocabulary';
 import { fetchScaleLabels } from './scale-request';
 
 const RESULT_ROW_SELECTOR = '.col6Resultat';
@@ -17,6 +19,8 @@ async function loadScaleLabels(span: HTMLElement): Promise<string[] | null> {
 }
 
 export const studentweb: GradeSite = {
+  artworkUrl: studentwebArtworkUrl,
   gradeSelector: '.col6Resultat .infoLinje span',
   loadScaleLabels,
+  vocabulary: studentwebVocabulary,
 };
