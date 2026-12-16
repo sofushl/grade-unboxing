@@ -1,4 +1,4 @@
-import { openCase } from '../animation/case-animation';
+import { openCaseOverlay } from '../animation/case-overlay';
 import { missingClasses } from './page-classes';
 import type { GradeSite } from '../site';
 import OPEN_BUTTON_CSS from './open-button.css?raw';
@@ -38,7 +38,7 @@ function buildOpenButton(site: GradeSite, span: HTMLElement, realGrade: string):
   button.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
-    openCase(site, span, realGrade);
+    openCaseOverlay(site, span, realGrade);
   });
   return button;
 }

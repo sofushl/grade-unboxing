@@ -1,7 +1,7 @@
 import { burstConfetti } from './confetti';
 import type { CardKey } from '../grades/card-model';
 import { buildSequence } from './sequence';
-import type { CaseSound } from './sound';
+import type { CaseSound } from './sound-effects';
 import type { Wheel } from '../grades/wheel';
 
 const START_DELAY_MS = 100;
@@ -13,7 +13,7 @@ const SLIDE_MAX_MS = 220;
 const SLIDE_RATIO = 0.8;
 const CLOSE_AFTER_REVEAL_MS = 500;
 
-export interface CaseRunContext {
+export interface CaseRollContext {
   readonly overlay: HTMLElement;
   readonly span: HTMLElement;
   readonly realGrade: string;
@@ -53,8 +53,8 @@ function slideDuration(delay: number): number {
   return Math.min(SLIDE_MAX_MS, Math.max(SLIDE_MIN_MS, Math.round(delay * SLIDE_RATIO)));
 }
 
-export class CaseRoll {
-  private readonly context: CaseRunContext;
+export class CaseRollAnimation {
+  private readonly context: CaseRollContext;
   private readonly panel: HTMLElement;
   private readonly stage: HTMLElement;
   private readonly rail: HTMLElement;
@@ -69,7 +69,7 @@ export class CaseRoll {
   private revealed = false;
   private closed = false;
 
-  public constructor(context: CaseRunContext) {
+  public constructor(context: CaseRollContext) {
     this.context = context;
     const { overlay } = context;
     this.panel = requireElement(overlay, '.case-dialog');

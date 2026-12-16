@@ -1,7 +1,7 @@
 import type { GradeSite } from '../site';
-import { CaseRoll } from './case-roll';
+import { CaseRollAnimation } from './roll-animation';
 import OVERLAY_HTML from './overlay.html?raw';
-import { CaseSound } from './sound';
+import { CaseSound } from './sound-effects';
 import { resolveWheel } from '../grades/wheel';
 
 interface PlayCaseInput {
@@ -42,7 +42,7 @@ async function playCase({
       sound.dispose();
       return;
     }
-    const roll = new CaseRoll({
+    const roll = new CaseRollAnimation({
       artworkUrl: site.artworkUrl,
       overlay,
       realGrade,
@@ -59,7 +59,7 @@ async function playCase({
   }
 }
 
-export function openCase(site: GradeSite, span: HTMLElement, realGrade: string): void {
+export function openCaseOverlay(site: GradeSite, span: HTMLElement, realGrade: string): void {
   if (document.querySelector('.case-overlay')) {
     return;
   }
