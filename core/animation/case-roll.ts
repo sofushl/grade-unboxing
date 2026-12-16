@@ -1,10 +1,10 @@
 import { browser } from 'wxt/browser';
 import { burstConfetti } from './confetti';
-import { cardImageUrl } from './grades';
-import type { CardKey } from './grades';
+import { cardImageUrl } from '../grades/grades';
+import type { CardKey } from '../grades/grades';
 import { buildSequence } from './sequence';
 import type { CaseSound } from './sound';
-import type { Wheel } from './wheel';
+import type { Wheel } from '../grades/wheel';
 
 const START_DELAY_MS = 100;
 const FAST_STEP_MS = 40;

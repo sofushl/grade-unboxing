@@ -1,6 +1,7 @@
-import { openCase } from '@/lib/case-animation';
-import { observeGrades } from '@/lib/grade-spans';
-import './style.css';
+import { observeGrades } from '@/core/detect/observe-grades';
+import '@/core/animation/overlay.css';
+import '@/sites/studentweb/page.css';
+import { studentweb } from '@/sites/studentweb';
 
 const contentScript: ReturnType<typeof defineContentScript> = defineContentScript({
   main() {
@@ -8,13 +9,13 @@ const contentScript: ReturnType<typeof defineContentScript> = defineContentScrip
       document.addEventListener(
         'DOMContentLoaded',
         () => {
-          observeGrades(openCase);
+          observeGrades(studentweb);
         },
         { once: true },
       );
       return;
     }
-    observeGrades(openCase);
+    observeGrades(studentweb);
   },
   matches: ['https://fsweb.no/studentweb/resultater.jsf*'],
   runAt: 'document_start',

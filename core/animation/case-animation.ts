@@ -1,31 +1,42 @@
+import type { GradeSite } from '../site';
 import { CaseRoll } from './case-roll';
+import OVERLAY_HTML from './overlay.html?raw';
 import { CaseSound } from './sound';
-import { resolveWheel } from './wheel';
-
-const OVERLAY_HTML =
-  '<div class="gu-panel" role="dialog" aria-modal="true" aria-labelledby="gu-title">' +
-  '<div class="gu-title" id="gu-title">Unboxing...</div>' +
-  '<div class="gu-stage"><div class="gu-rail"></div></div>' +
-  '<div class="gu-controls"><button class="gu-skip" type="button">Reveal</button></div>' +
-  '</div>';
+import { resolveWheel } from '../grades/wheel';
 
 interface PlayCaseInput {
   readonly overlay: HTMLElement;
+  readonly site: GradeSite;
   readonly span: HTMLElement;
   readonly realGrade: string;
   readonly sound: CaseSound;
   readonly onEscape: (event: KeyboardEvent) => void;
 }
 
+function createOverlay(): HTMLElement {
+  const template = document.createElement('template');
+  template.innerHTML = OVERLAY_HTML;
+  const overlay = template.content.firstElementChild;
+  if (!(overlay instanceof HTMLElement)) {
+    throw new TypeError('Grade Unboxing: invalid overlay template');
+  }
+  return overlay;
+}
+
 async function playCase({
   onEscape,
   overlay,
-  span,
   realGrade,
+  site,
   sound,
+  span,
 }: PlayCaseInput): Promise<void> {
   try {
-    const wheel = await resolveWheel(span, realGrade);
+    const loadLabels = async (): Promise<string[] | null> => {
+      const labels = await site.loadScaleLabels(span);
+      return labels;
+    };
+    const wheel = await resolveWheel(realGrade, loadLabels);
     document.removeEventListener('keydown', onEscape);
     if (!overlay.isConnected) {
       sound.dispose();
@@ -41,14 +52,12 @@ async function playCase({
   }
 }
 
-export function openCase(span: HTMLElement, realGrade: string): void {
+export function openCase(site: GradeSite, span: HTMLElement, realGrade: string): void {
   if (document.querySelector('.gu-overlay')) {
     return;
   }
 
-  const overlay = document.createElement('div');
-  overlay.className = 'gu-overlay';
-  overlay.innerHTML = OVERLAY_HTML;
+  const overlay = createOverlay();
   document.body.append(overlay);
 
   const onEscape = (event: KeyboardEvent): void => {
@@ -59,5 +68,12 @@ export function openCase(span: HTMLElement, realGrade: string): void {
   };
   document.addEventListener('keydown', onEscape);
 
-  void playCase({ onEscape, overlay, realGrade, sound: new CaseSound(), span });
+  void playCase({
+    onEscape,
+    overlay,
+    realGrade,
+    site,
+    sound: new CaseSound(),
+    span,
+  });
 }

@@ -5,10 +5,6 @@ import {
   passKeyForScaleLabel,
 } from './grades';
 import type { CardKey, PassKey } from './grades';
-import { fetchScaleLabels } from './histogram';
-
-const RESULT_ROW_SELECTOR = '.col6Resultat';
-const SCALE_BUTTON_SELECTOR = 'button.statistikkButton';
 
 export interface Wheel {
   readonly finalKey: CardKey | null;
@@ -32,19 +28,10 @@ export function wheelFromScaleLabels(
   return { finalKey: 'F', passAlternatives: fallbackAlternatives };
 }
 
-async function resolveFromScale(
-  span: HTMLElement,
-  fallbackAlternatives: readonly PassKey[],
+export async function resolveWheel(
+  realGrade: string,
+  loadLabels: () => Promise<readonly string[] | null>,
 ): Promise<Wheel> {
-  const statsButton =
-    span
-      .closest<HTMLElement>(RESULT_ROW_SELECTOR)
-      ?.querySelector<HTMLButtonElement>(SCALE_BUTTON_SELECTOR) ?? null;
-  const labels = statsButton ? await fetchScaleLabels(statsButton).catch(() => null) : null;
-  return wheelFromScaleLabels(labels, fallbackAlternatives);
-}
-
-export async function resolveWheel(span: HTMLElement, realGrade: string): Promise<Wheel> {
   const classification = classifyGradeText(realGrade);
   if (classification === null) {
     return { finalKey: null, passAlternatives: NORWEGIAN_PASS_ALTERNATIVES };
@@ -52,6 +39,6 @@ export async function resolveWheel(span: HTMLElement, realGrade: string): Promis
   if (classification.kind === 'resolved') {
     return { finalKey: classification.key, passAlternatives: classification.passAlternatives };
   }
-  const wheel = await resolveFromScale(span, classification.passAlternatives);
-  return wheel;
+  const labels = await loadLabels().catch(() => null);
+  return wheelFromScaleLabels(labels, classification.passAlternatives);
 }

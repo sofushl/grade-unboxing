@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { buildSequence } from './sequence';
-import { LETTER_GRADES, PASS_KEYS } from './grades';
-import type { CardKey, PassKey } from './grades';
+import { LETTER_GRADES, PASS_KEYS } from '../grades/grades';
+import type { CardKey, PassKey } from '../grades/grades';
 
 const RUNS = 200;
 const MIN_REVEAL = 40;

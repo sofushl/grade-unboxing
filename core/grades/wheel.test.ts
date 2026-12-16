@@ -1,6 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import { NORWEGIAN_PASS_ALTERNATIVES } from './grades';
-import { wheelFromScaleLabels } from './wheel';
+import { resolveWheel, wheelFromScaleLabels } from './wheel';
+
+async function neverLoaded(): Promise<null> {
+  await Promise.resolve();
+  throw new Error('not loaded');
+}
+
+function scaleLoader(labels: readonly string[]): () => Promise<readonly string[]> {
+  return async () => {
+    await Promise.resolve();
+    return labels;
+  };
+}
 
 describe('wheelFromScaleLabels', () => {
   test('falls back to the A-F wheel landing on F when the scale could not be loaded', () => {
@@ -46,5 +58,27 @@ describe('wheelFromScaleLabels', () => {
       finalKey: 'F',
       passAlternatives: ['passB'],
     });
+  });
+});
+
+describe('resolveWheel', () => {
+  test('uses the grade text without loading the scale when the text is resolved', async () => {
+    const wheel = await resolveWheel('Bestått', neverLoaded);
+    expect(wheel).toEqual({ finalKey: 'passB', passAlternatives: NORWEGIAN_PASS_ALTERNATIVES });
+  });
+
+  test('returns no card when the grade text is unknown', async () => {
+    const wheel = await resolveWheel('Unknown', neverLoaded);
+    expect(wheel).toEqual({ finalKey: null, passAlternatives: NORWEGIAN_PASS_ALTERNATIVES });
+  });
+
+  test('decides the wheel from the loaded scale when the grade is a scale check', async () => {
+    const wheel = await resolveWheel('Ikkje greidd', scaleLoader(['Greidd']));
+    expect(wheel).toEqual({ finalKey: 'fail', passAlternatives: ['passGreidd'] });
+  });
+
+  test('falls back to the A-F wheel when the scale cannot be loaded', async () => {
+    const wheel = await resolveWheel('Ikkje greidd', neverLoaded);
+    expect(wheel).toEqual({ finalKey: 'F', passAlternatives: NORWEGIAN_PASS_ALTERNATIVES });
   });
 });

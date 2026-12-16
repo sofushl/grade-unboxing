@@ -1,5 +1,5 @@
-import { isPassFailKey, isPassKey, LETTER_GRADES } from './grades';
-import type { CardKey, LetterGrade, PassFailKey, PassKey } from './grades';
+import { isPassFailKey, isPassKey, LETTER_GRADES } from '../grades/grades';
+import type { CardKey, LetterGrade, PassFailKey, PassKey } from '../grades/grades';
 
 const MIN_CARDS_BEFORE_REVEAL = 40;
 const MAX_CARDS_BEFORE_REVEAL = 50;
