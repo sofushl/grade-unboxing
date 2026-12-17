@@ -21,6 +21,10 @@
   text-align: center;
 }
 
+.case-dialog:focus {
+  outline: none;
+}
+
 .case-dialog-title {
   font-size: 20px;
   margin-bottom: 12px;

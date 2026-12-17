@@ -1,17 +1,13 @@
 import type { GradeSite } from '../site';
+import type { CardKey } from '../grades/card-model';
 import { CaseRollAnimation } from './roll-animation';
-import OVERLAY_HTML from './overlay.html?raw';
 import { CaseSound } from './sound-effects';
+import OVERLAY_HTML from './overlay.html?raw';
 import { resolveWheel } from '../grades/wheel';
 
-interface PlayCaseInput {
-  readonly overlay: HTMLElement;
-  readonly site: GradeSite;
-  readonly span: HTMLElement;
-  readonly realGrade: string;
-  readonly sound: CaseSound;
-  readonly onEscape: (event: KeyboardEvent) => void;
-}
+const OVERLAY_SELECTOR = '.case-overlay';
+const DIALOG_SELECTOR = '.case-dialog';
+const SKIP_SELECTOR = '.case-skip-button';
 
 function createOverlay(): HTMLElement {
   const template = document.createElement('template');
@@ -23,64 +19,80 @@ function createOverlay(): HTMLElement {
   return overlay;
 }
 
-async function playCase({
-  onEscape,
-  overlay,
-  realGrade,
-  site,
-  sound,
-  span,
-}: PlayCaseInput): Promise<void> {
+function handleKeydown(event: KeyboardEvent, session: AbortController, overlay: HTMLElement): void {
+  if (event.key === 'Escape') {
+    session.abort();
+  } else if (event.key === 'Tab') {
+    event.preventDefault();
+    overlay.querySelector<HTMLElement>(SKIP_SELECTOR)?.focus();
+  }
+}
+
+function returnFocusTarget(span: HTMLElement): HTMLElement | null {
+  return span.shadowRoot?.querySelector<HTMLElement>('button') ?? null;
+}
+
+interface CaseRun {
+  readonly sound: CaseSound;
+  readonly site: GradeSite;
+  readonly span: HTMLElement;
+  readonly realGrade: string;
+  readonly overlay: HTMLElement;
+  readonly session: AbortController;
+}
+
+async function runCase({ overlay, realGrade, session, site, sound, span }: CaseRun): Promise<void> {
   try {
     const loadLabels = async (): Promise<string[] | null> => {
       const labels = await site.loadScaleLabels(span);
       return labels;
     };
     const wheel = await resolveWheel(site.vocabulary, realGrade, loadLabels);
-    document.removeEventListener('keydown', onEscape);
-    if (!overlay.isConnected) {
-      sound.dispose();
-      return;
+    if (!session.signal.aborted) {
+      const artworkUrl = (key: CardKey): string => site.artworkUrl(key);
+      new CaseRollAnimation({
+        artworkUrl,
+        overlay,
+        realGrade,
+        session,
+        sound,
+        span,
+        wheel,
+      }).start();
     }
-    const roll = new CaseRollAnimation({
-      artworkUrl: site.artworkUrl,
-      overlay,
-      realGrade,
-      sound,
-      span,
-      wheel,
-    });
-    roll.start();
   } catch (error) {
-    document.removeEventListener('keydown', onEscape);
-    overlay.remove();
-    sound.dispose();
+    session.abort();
     throw error;
   }
 }
 
 export function openCaseOverlay(site: GradeSite, span: HTMLElement, realGrade: string): void {
-  if (document.querySelector('.case-overlay')) {
+  if (document.querySelector(OVERLAY_SELECTOR)) {
     return;
   }
-
+  const session = new AbortController();
+  const sound = new CaseSound();
   const overlay = createOverlay();
+  const returnFocus = returnFocusTarget(span);
   document.body.append(overlay);
+  overlay.querySelector<HTMLElement>(DIALOG_SELECTOR)?.focus();
 
-  const onEscape = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape') {
-      document.removeEventListener('keydown', onEscape);
+  session.signal.addEventListener(
+    'abort',
+    () => {
+      sound.dispose();
       overlay.remove();
-    }
-  };
-  document.addEventListener('keydown', onEscape);
+      returnFocus?.focus();
+    },
+    { once: true },
+  );
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      handleKeydown(event, session, overlay);
+    },
+    { signal: session.signal },
+  );
 
-  void playCase({
-    onEscape,
-    overlay,
-    realGrade,
-    site,
-    sound: new CaseSound(),
-    span,
-  });
+  void runCase({ overlay, realGrade, session, site, sound, span });
 }
