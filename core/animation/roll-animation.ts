@@ -65,6 +65,7 @@ export class CaseRollAnimation {
   private readonly stepWidth: number;
   private readonly endStepMs: number;
   private index = 0;
+  private currentIndex = -1;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private revealed = false;
   private revealedAt = 0;
@@ -129,9 +130,9 @@ export class CaseRollAnimation {
     const cardWidth = this.reelCards[0]?.offsetWidth ?? 0;
     const cardCenter = position * this.stepWidth + cardWidth / 2;
     this.reel.style.transform = `translateX(${this.viewport.clientWidth / 2 - cardCenter}px)`;
-    for (const [cardIndex, card] of this.reelCards.entries()) {
-      card.classList.toggle('is-current', cardIndex === position);
-    }
+    this.reelCards[this.currentIndex]?.classList.remove('is-current');
+    this.reelCards[position]?.classList.add('is-current');
+    this.currentIndex = position;
   }
 
   private nextStepDelay(): number {

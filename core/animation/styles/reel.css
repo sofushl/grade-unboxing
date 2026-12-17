@@ -10,6 +10,7 @@
 
 .case-reel {
   display: flex;
+  will-change: transform;
   align-items: center;
   gap: 20px;
   height: 160px;
@@ -30,9 +31,7 @@
   font-weight: 700;
   box-shadow: 0 6px 18px rgba(2, 6, 23, 0.6);
   overflow: hidden;
-  transition:
-    transform 150ms ease-out,
-    box-shadow 150ms ease-out;
+  transition: transform 150ms ease-out;
 }
 
 .case-reel-card-image {
