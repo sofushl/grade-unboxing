@@ -16,7 +16,7 @@ const LETTER_WEIGHT: Readonly<Record<LetterGrade, number>> = {
 };
 
 export interface CardSequence {
-  cards: Array<CardKey | null>;
+  cards: CardKey[];
   revealIndex: number;
 }
 
@@ -66,16 +66,15 @@ function passFailFiller(
 }
 
 export function buildSequence(
-  finalKey: CardKey | null,
+  finalKey: CardKey,
   passAlternatives: readonly PassKey[],
 ): CardSequence {
   const revealIndex = randomBetween(MIN_REVEAL, MAX_REVEAL);
   const count = revealIndex + TAIL;
-  const filler =
-    finalKey !== null && isPassFailKey(finalKey)
-      ? passFailFiller(finalKey, passAlternatives, count)
-      : Array.from({ length: count }, () => weightedLetter());
-  const cards: Array<CardKey | null> = [
+  const filler = isPassFailKey(finalKey)
+    ? passFailFiller(finalKey, passAlternatives, count)
+    : Array.from({ length: count }, () => weightedLetter());
+  const cards: CardKey[] = [
     ...filler.slice(0, revealIndex),
     finalKey,
     ...filler.slice(revealIndex),

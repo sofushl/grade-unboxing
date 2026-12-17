@@ -81,9 +81,9 @@ describe('resolveWheel', () => {
     });
   });
 
-  test('returns no card when the grade text is unknown', async () => {
+  test('lands on the unknown card when the grade text is unknown', async () => {
     expect(await resolveWheel(vocabulary, 'Other', failingLoader())).toEqual({
-      finalKey: null,
+      finalKey: 'unknown',
       passAlternatives: DEFAULTS,
     });
   });

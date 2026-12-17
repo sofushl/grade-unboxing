@@ -13,6 +13,7 @@ const ARTWORK_PATHS = {
   passG: '/assets/grades/grade-passG.svg',
   passGreidd: '/assets/grades/grade-passGreidd.svg',
   passP: '/assets/grades/grade-passP.svg',
+  unknown: '/assets/grades/grade-unknown.svg',
 } as const;
 
 type ArtworkKey = keyof typeof ARTWORK_PATHS;

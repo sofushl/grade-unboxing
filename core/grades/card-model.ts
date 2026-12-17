@@ -4,6 +4,7 @@ export type LetterGrade = (typeof LETTER_GRADES)[number];
 export type PassKey = string;
 export type PassFailKey = string;
 export type CardKey = string;
+export const UNKNOWN_KEY: CardKey = 'unknown';
 
 export interface ResolvedGrade {
   readonly kind: 'resolved';
@@ -29,7 +30,7 @@ export function isLetterGrade(text: string): text is LetterGrade {
 }
 
 export function isPassKey(key: CardKey): boolean {
-  return key !== 'fail' && !isLetterGrade(key);
+  return key !== 'fail' && key !== UNKNOWN_KEY && !isLetterGrade(key);
 }
 
 export function isPassFailKey(key: CardKey): boolean {

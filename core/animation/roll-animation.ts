@@ -46,7 +46,7 @@ export class CaseRollAnimation {
 
   public constructor(context: CaseRollContext) {
     this.context = context;
-    const { overlay, wheel, realGrade, artworkUrl } = context;
+    const { overlay, wheel, artworkUrl } = context;
     this.dialog = queryRequired(overlay, '.case-dialog');
     this.viewport = queryRequired(overlay, '.case-viewport');
     this.reel = queryRequired(overlay, '.case-reel');
@@ -54,7 +54,7 @@ export class CaseRollAnimation {
 
     const sequence = buildSequence(wheel.finalKey, wheel.passAlternatives);
     for (const key of sequence.cards) {
-      this.reel.append(createReelCard(key, realGrade, artworkUrl));
+      this.reel.append(createReelCard(key, artworkUrl));
     }
     this.revealIndex = sequence.revealIndex;
     this.reelCards = [...this.reel.querySelectorAll<HTMLElement>('.case-reel-card')];
