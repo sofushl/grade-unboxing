@@ -52,7 +52,10 @@ Notes:
 - `build/icon.svg` extension icon source. `build/render-icons.ts` renders it to PNG (16, 32, 48, 96, 128 px) at build time
 - `wxt.config.ts` manifest settings
 
-## Notes
+---
 
-- Icons are rendered during `build` and `zip` only. `bun run dev` does not create them, so the toolbar icon may be missing in development mode.
-- Gecko ID is a placeholder (`grade-unboxing@example.com`). Replace it before signing for addons.mozilla.org.
+> [!IMPORTANT]
+>
+> - Icons are rendered during `build` and `zip` only. `bun run dev` does not create them, so the toolbar icon may be missing in development mode.
+> - **Gecko ID is a placeholder:** `grade-unboxing@example.com`, looking into releasing on marketplace until then it will remain.
+> - **Licensing:** Contributions are accepted under the [CLA](CLA.md). Some older code still has authors who hold copyright over their parts. The goal is to replace those parts over time, so that the whole project falls under the new CLA. The CLA states intent only. It is not legal ground, because the code is TypeScript and has heavy AI involvement.
