@@ -30,7 +30,7 @@ describe('renderGradeCards', () => {
         path.join(outDir, 'assets', 'grades', 'grade-unknown.svg'),
         'utf8',
       );
-      expect(unknown).toBe(gradeCardSvg({ fill: '#94a3b8', name: 'unknown', symbol: '?' }));
+      expect(unknown).toBe(gradeCardSvg({ fill: '#f8fafc', name: 'unknown', symbol: '?' }));
     } finally {
       await rm(outDir, { force: true, recursive: true });
     }

@@ -10,19 +10,19 @@ export interface GradeCard {
 }
 
 export const GRADE_CARDS: readonly GradeCard[] = [
-  { fill: '#f59e0b', name: 'A', symbol: 'A' },
+  { fill: '#f5b82e', name: 'A', symbol: 'A' },
   { fill: '#ef4444', name: 'B', symbol: 'B' },
-  { fill: '#a78bfa', name: 'C', symbol: 'C' },
-  { fill: '#60a5fa', name: 'D', symbol: 'D' },
-  { fill: '#0ea5a4', name: 'E', symbol: 'E' },
-  { fill: '#94a3b8', name: 'F', symbol: 'F' },
+  { fill: '#c46fd6', name: 'C', symbol: 'C' },
+  { fill: '#5a8ee6', name: 'D', symbol: 'D' },
+  { fill: '#4fb8cc', name: 'E', symbol: 'E' },
+  { fill: '#9fb4ca', name: 'F', symbol: 'F' },
   { fill: '#94a3b8', name: 'fail', symbol: 'F' },
-  { fill: '#22c55e', name: 'passApproved', symbol: 'A' },
+  { fill: '#14c653', name: 'passApproved', symbol: 'A' },
   { fill: '#f59e0b', name: 'passB', symbol: 'B' },
   { fill: '#f59e0b', name: 'passGreidd', symbol: 'G' },
-  { fill: '#22c55e', name: 'passG', symbol: 'G' },
+  { fill: '#14c653', name: 'passG', symbol: 'G' },
   { fill: '#f59e0b', name: 'passP', symbol: 'P' },
-  { fill: '#94a3b8', name: 'unknown', symbol: '?' },
+  { fill: '#f8fafc', name: 'unknown', symbol: '?' },
 ];
 
 export function gradeCardSvg({ fill, symbol }: GradeCard): string {
