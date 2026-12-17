@@ -3,7 +3,8 @@ import type { CardKey, LetterGrade, PassFailKey, PassKey } from '../grades/card-
 
 const MIN_CARDS_BEFORE_REVEAL = 40;
 const MAX_CARDS_BEFORE_REVEAL = 50;
-const CARDS_AFTER_REVEAL = 4;
+const VISIBLE_CARDS = 5;
+const CARDS_AFTER_REVEAL = Math.ceil(VISIBLE_CARDS / 2) + 1;
 
 const LETTER_WEIGHTS: Readonly<Record<LetterGrade, number>> = {
   A: 1,

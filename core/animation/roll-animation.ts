@@ -1,16 +1,12 @@
 import { burstConfetti, CONFETTI_LIFETIME_MS } from './confetti';
 import type { CardKey } from '../grades/card-model';
+import { createReelCard } from './reel-card';
+import { endStepDuration, slideDuration, stepDelay } from './roll-timing';
 import { buildSequence } from './sequence';
 import type { CaseSound } from './sound-effects';
 import type { Wheel } from '../grades/wheel';
 
 const START_DELAY_MS = 100;
-const FAST_STEP_MS = 40;
-const MIN_END_STEP_MS = 400;
-const MAX_END_STEP_MS = 500;
-const SLIDE_MIN_MS = 60;
-const SLIDE_MAX_MS = 220;
-const SLIDE_RATIO = 0.8;
 const CLOSE_GUARD_MS = 400;
 
 export interface CaseRollContext {
@@ -31,29 +27,6 @@ function requireElement(root: ParentNode, selector: string): HTMLElement {
   return element;
 }
 
-function createCard(
-  key: CardKey | null,
-  fallbackLabel: string,
-  artworkUrl: (cardKey: CardKey) => string,
-): HTMLElement {
-  const card = document.createElement('div');
-  card.className = 'case-reel-card';
-  if (key === null) {
-    card.textContent = fallbackLabel;
-    return card;
-  }
-  const image = document.createElement('img');
-  image.className = 'case-reel-card-image';
-  image.alt = key;
-  image.src = artworkUrl(key);
-  card.append(image);
-  return card;
-}
-
-function slideDuration(delay: number): number {
-  return Math.min(SLIDE_MAX_MS, Math.max(SLIDE_MIN_MS, Math.round(delay * SLIDE_RATIO)));
-}
-
 export class CaseRollAnimation {
   private readonly context: CaseRollContext;
   private readonly dialog: HTMLElement;
@@ -63,6 +36,7 @@ export class CaseRollAnimation {
   private readonly reelCards: HTMLElement[];
   private readonly revealIndex: number;
   private readonly stepWidth: number;
+  private readonly firstCardOffset: number;
   private readonly endStepMs: number;
   private index = 0;
   private currentIndex = -1;
@@ -83,14 +57,15 @@ export class CaseRollAnimation {
       context.wheel.passAlternatives,
     );
     for (const key of cards) {
-      this.reel.append(createCard(key, context.realGrade, context.artworkUrl));
+      this.reel.append(createReelCard(key, context.realGrade, context.artworkUrl));
     }
     this.revealIndex = revealIndex;
     this.reelCards = [...this.reel.querySelectorAll<HTMLElement>('.case-reel-card')];
 
     const [first, second] = this.reelCards;
     this.stepWidth = first && second ? second.offsetLeft - first.offsetLeft : 0;
-    this.endStepMs = MIN_END_STEP_MS + Math.random() * (MAX_END_STEP_MS - MIN_END_STEP_MS);
+    this.firstCardOffset = (this.viewport.clientWidth - (first?.offsetWidth ?? 0)) / 2;
+    this.endStepMs = endStepDuration(Math.random());
   }
 
   public start(): void {
@@ -121,23 +96,19 @@ export class CaseRollAnimation {
     this.reel.getBoundingClientRect();
     this.reel.style.transition = '';
     this.skipButton.focus();
-    this.timer = setTimeout(() => {
-      this.advance();
-    }, START_DELAY_MS + FAST_STEP_MS);
+    this.timer = setTimeout(
+      () => {
+        this.advance();
+      },
+      START_DELAY_MS + stepDelay(0, this.revealIndex, this.endStepMs),
+    );
   }
 
   private centerOn(position: number): void {
-    const cardWidth = this.reelCards[0]?.offsetWidth ?? 0;
-    const cardCenter = position * this.stepWidth + cardWidth / 2;
-    this.reel.style.transform = `translateX(${this.viewport.clientWidth / 2 - cardCenter}px)`;
+    this.reel.style.transform = `translateX(${this.firstCardOffset - position * this.stepWidth}px)`;
     this.reelCards[this.currentIndex]?.classList.remove('is-current');
     this.reelCards[position]?.classList.add('is-current');
     this.currentIndex = position;
-  }
-
-  private nextStepDelay(): number {
-    const progress = Math.min(this.index / (this.revealIndex - 1), 1);
-    return Math.round(FAST_STEP_MS * (this.endStepMs / FAST_STEP_MS) ** progress);
   }
 
   private advance(): void {
@@ -145,7 +116,7 @@ export class CaseRollAnimation {
       return;
     }
     this.index += 1;
-    const delay = this.nextStepDelay();
+    const delay = stepDelay(this.index, this.revealIndex, this.endStepMs);
     this.reel.style.transition = `transform ${slideDuration(delay)}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
     this.centerOn(this.index);
     this.context.sound.tick();
