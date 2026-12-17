@@ -1,0 +1,8 @@
+.case-confetti {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: 2px;
+}

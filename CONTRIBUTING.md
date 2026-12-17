@@ -22,7 +22,7 @@ Run these from the repository root. Use `bun`, not `npm`.
 
 `bun run check` must pass before any commit. It runs `tsrs --noEmit`, `oxlint --type-aware --deny-warnings .`, `oxfmt --check .` and the unit tests.
 
-Unit tests use `bun:test` and sit next to the code as `*.test.ts`. They cover the grade classification in `core/grades/grades.ts`, the scale decision and fallback in `core/grades/wheel.ts`, the card sequencing in `core/animation/sequence.ts`, the scale-label parsing and request parameters in `sites/studentweb/scale-request.ts`, and the icon build and icon geometry in `build/render-icons.ts`. They do not cover the rest of the DOM code (the content script, the grade detection and the overlay). The `bun:test` types are declared in `types/bun-test.d.ts`, which oxlint ignores. Tests do not prove that the animation or grade detection works on the live page, which still needs manual use in the browser.
+Unit tests use `bun:test` and sit next to the code as `*.test.ts`. They cover the studentweb grade vocabulary in `sites/studentweb/grade-vocabulary.ts` and the artwork paths in `sites/studentweb/artwork.ts`, the page-class restore rule in `core/detect/page-classes.ts`, the scale decision and fallback in `core/grades/wheel.ts`, the card sequencing in `core/animation/sequence.ts`, the scale-label parsing and request parameters in `sites/studentweb/scale-request.ts`, and the icon build and icon geometry in `build/render-icons.ts`. They do not cover the rest of the DOM code (the content script, the grade detection and the overlay). The `bun:test` types are declared in `types/bun-test.d.ts`, which oxlint ignores. Tests do not prove that the animation or grade detection works on the live page, which still needs manual use in the browser.
 
 ## Tests
 
@@ -35,11 +35,11 @@ Unit tests use `bun:test` and sit next to the code as `*.test.ts`. They cover th
 
 - `entrypoints/content/index.ts`: content script entry. It picks the site and imports the stylesheets.
 - `core/`: site-independent code. Do not add site selectors here.
-  - `core/animation/`: the roll and overlay (`case-animation.ts`, `case-roll.ts`), the overlay markup (`overlay.html`) and styles (`overlay.css`), card sequencing (`sequence.ts`), sound and confetti.
-  - `core/grades/`: grade classification and scale (`grades.ts`) and the wheel decision (`wheel.ts`).
-  - `core/detect/`: finds grade spans through a site's selector and replaces them with the open button (`observe-grades.ts`, `open-button.css`).
+  - `core/animation/`: the roll and overlay (`case-overlay.ts`, `roll-animation.ts`), the overlay template (`templates/overlay.html`) and styles (`styles/overlay.css`, `styles/reel.css`, `styles/confetti.css`), card sequencing (`sequence.ts`), case sound effects (`sound-effects.ts`) and confetti (`confetti.ts`).
+  - `core/grades/`: the generic card model and the `GradeVocabulary` interface (`card-model.ts`) and the wheel decision (`wheel.ts`).
+  - `core/detect/`: finds grade spans through a site's selector and replaces them with the open button (`observe-grades.ts`, `page-classes.ts`, `styles/open-button.css`).
   - `core/site.ts`: the `GradeSite` interface that each site implements.
-- `sites/<name>/`: everything specific to one site. `sites/studentweb/` has the selectors (`index.ts`), the scale request (`scale-request.ts`) and the page-hiding styles (`page.css`). A new site, such as Inspera, gets its own folder here.
+- `sites/<name>/`: everything specific to one site. `sites/studentweb/` has the selectors and site wiring (`index.ts`), the grade vocabulary (`grade-vocabulary.ts`), the artwork paths (`artwork.ts`), the scale request (`scale-request.ts`) and the page-hiding styles (`styles/page.css`). A new site, such as Inspera, gets its own folder here.
 - `types/`: type declarations (`bun-test.d.ts`, `raw.d.ts` for `?raw` imports of HTML and CSS).
 - `public/assets/grades/`: grade card artwork (SVG). `build/icon.svg`: extension icon source. The build renders it to `icon/<size>.png` (16, 32, 48, 96, 128) in the output folder. Do not add PNG icons to `public/icon/`.
 - `build/`: build-time helpers (icon rendering and its tests).

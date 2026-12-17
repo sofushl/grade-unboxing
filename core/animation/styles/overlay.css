@@ -1,0 +1,51 @@
+.case-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 7, 18, 0.6);
+  z-index: 2147483647;
+  backdrop-filter: blur(4px);
+}
+
+.case-dialog {
+  position: relative;
+  width: 760px;
+  max-width: 95vw;
+  padding: 18px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #0f172a, #020617);
+  box-shadow: 0 20px 60px rgba(2, 6, 23, 0.8);
+  color: #fff;
+  text-align: center;
+}
+
+.case-dialog:focus {
+  outline: none;
+}
+
+.case-dialog-title {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.case-controls {
+  margin-top: 12px;
+}
+
+.case-skip-button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #111827;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .case-dialog {
+    width: 92vw;
+    padding: 12px;
+  }
+}

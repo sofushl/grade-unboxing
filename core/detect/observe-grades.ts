@@ -1,7 +1,7 @@
 import { openCaseOverlay } from '../animation/case-overlay';
 import { missingClasses } from './page-classes';
 import type { GradeSite } from '../site';
-import OPEN_BUTTON_CSS from './open-button.css?raw';
+import OPEN_BUTTON_CSS from './styles/open-button.css?raw';
 
 const MARKED_ATTRIBUTE = 'gradeMarked';
 const WATCH_OPTIONS: MutationObserverInit = {

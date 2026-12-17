@@ -2,7 +2,7 @@ import type { GradeSite } from '../site';
 import type { CardKey } from '../grades/card-model';
 import { CaseRollAnimation } from './roll-animation';
 import { CaseSound } from './sound-effects';
-import OVERLAY_HTML from './overlay.html?raw';
+import OVERLAY_HTML from './templates/overlay.html?raw';
 import { resolveWheel } from '../grades/wheel';
 
 const OVERLAY_SELECTOR = '.case-overlay';
