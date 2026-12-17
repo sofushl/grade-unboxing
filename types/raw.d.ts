@@ -1,11 +1,11 @@
-export type RawSource = string;
-
 declare module '*.html?raw' {
-  const source: string;
-  export default source;
+  const text: string;
+  export default text;
 }
 
 declare module '*.css?raw' {
-  const source: string;
-  export default source;
+  const text: string;
+  export default text;
 }
+
+export type RawSource = string;

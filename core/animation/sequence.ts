@@ -1,12 +1,12 @@
 import { isPassFailKey, isPassKey, LETTER_GRADES } from '../grades/card-model';
-import type { CardKey, LetterGrade, PassFailKey, PassKey } from '../grades/card-model';
+import type { CardKey, LetterGrade, PassKey } from '../grades/card-model';
 
-const MIN_CARDS_BEFORE_REVEAL = 40;
-const MAX_CARDS_BEFORE_REVEAL = 50;
-const VISIBLE_CARDS = 5;
-const CARDS_AFTER_REVEAL = Math.ceil(VISIBLE_CARDS / 2) + 1;
+const MIN_REVEAL = 40;
+const MAX_REVEAL = 50;
+const VISIBLE = 5;
+const TAIL = Math.ceil(VISIBLE / 2) + 1;
 
-const LETTER_WEIGHTS: Readonly<Record<LetterGrade, number>> = {
+const LETTER_WEIGHT: Readonly<Record<LetterGrade, number>> = {
   A: 1,
   B: 1.05,
   C: 1.1,
@@ -20,24 +20,24 @@ export interface CardSequence {
   revealIndex: number;
 }
 
-function randomInt(min: number, max: number): number {
+function randomBetween(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-function shuffle<T>(items: readonly T[]): T[] {
-  const remaining = [...items];
-  const result: T[] = [];
-  while (remaining.length > 0) {
-    result.push(...remaining.splice(randomInt(0, remaining.length - 1), 1));
+function shuffled<T>(items: readonly T[]): T[] {
+  const pool = [...items];
+  const out: T[] = [];
+  while (pool.length > 0) {
+    out.push(...pool.splice(randomBetween(0, pool.length - 1), 1));
   }
-  return result;
+  return out;
 }
 
-function randomLetter(): LetterGrade {
-  const total = LETTER_GRADES.reduce((sum, letter) => sum + LETTER_WEIGHTS[letter], 0);
+function weightedLetter(): LetterGrade {
+  const total = LETTER_GRADES.reduce((sum, letter) => sum + LETTER_WEIGHT[letter], 0);
   let roll = Math.random() * total;
   for (const letter of LETTER_GRADES) {
-    roll -= LETTER_WEIGHTS[letter];
+    roll -= LETTER_WEIGHT[letter];
     if (roll < 0) {
       return letter;
     }
@@ -45,41 +45,36 @@ function randomLetter(): LetterGrade {
   return 'F';
 }
 
-function randomPassAlternative(finalKey: PassFailKey, alternatives: readonly PassKey[]): PassKey {
+function decoyPass(finalKey: CardKey, alternatives: readonly PassKey[]): PassKey {
   if (isPassKey(finalKey)) {
     return finalKey;
   }
-  return alternatives[randomInt(0, alternatives.length - 1)] ?? finalKey;
+  return alternatives[randomBetween(0, alternatives.length - 1)] ?? finalKey;
 }
 
 function passFailFiller(
-  finalKey: PassFailKey,
-  passAlternatives: readonly PassKey[],
-  fillerCount: number,
+  finalKey: CardKey,
+  alternatives: readonly PassKey[],
+  count: number,
 ): CardKey[] {
   const passShare = 0.25 + Math.random() * 0.25;
-  const passTotal = Math.round((fillerCount + 1) * passShare);
-  const passFiller = passTotal - (isPassKey(finalKey) ? 1 : 0);
-  const filler: CardKey[] = Array.from({ length: fillerCount }, (_, index) =>
-    index < passFiller ? randomPassAlternative(finalKey, passAlternatives) : 'fail',
+  const passSlots = Math.round((count + 1) * passShare) - (isPassKey(finalKey) ? 1 : 0);
+  const filler: CardKey[] = Array.from({ length: count }, (_, index) =>
+    index < passSlots ? decoyPass(finalKey, alternatives) : 'fail',
   );
-  return shuffle(filler);
-}
-
-function letterFiller(fillerCount: number): CardKey[] {
-  return Array.from({ length: fillerCount }, randomLetter);
+  return shuffled(filler);
 }
 
 export function buildSequence(
   finalKey: CardKey | null,
   passAlternatives: readonly PassKey[],
 ): CardSequence {
-  const revealIndex = randomInt(MIN_CARDS_BEFORE_REVEAL, MAX_CARDS_BEFORE_REVEAL);
-  const fillerCount = revealIndex + CARDS_AFTER_REVEAL;
+  const revealIndex = randomBetween(MIN_REVEAL, MAX_REVEAL);
+  const count = revealIndex + TAIL;
   const filler =
     finalKey !== null && isPassFailKey(finalKey)
-      ? passFailFiller(finalKey, passAlternatives, fillerCount)
-      : letterFiller(fillerCount);
+      ? passFailFiller(finalKey, passAlternatives, count)
+      : Array.from({ length: count }, () => weightedLetter());
   const cards: Array<CardKey | null> = [
     ...filler.slice(0, revealIndex),
     finalKey,

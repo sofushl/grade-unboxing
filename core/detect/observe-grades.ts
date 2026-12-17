@@ -3,29 +3,27 @@ import { missingClasses } from './page-classes';
 import type { GradeSite } from '../site';
 import OPEN_BUTTON_CSS from './styles/open-button.css?raw';
 
-const MARKED_ATTRIBUTE = 'gradeMarked';
+const MARK = 'gradeMarked';
+const OVERLAY_SELECTOR = '.case-overlay';
 
-function isInsideOverlay(node: Node): boolean {
-  return node instanceof Element && node.closest('.case-overlay') !== null;
+function isInOverlay(node: Node): boolean {
+  return node instanceof Element && node.closest(OVERLAY_SELECTOR) !== null;
 }
 
-function keepPageClasses(span: HTMLElement, classes: readonly string[]): void {
-  if (classes.length === 0) {
+function pinClasses(span: HTMLElement, pinned: readonly string[]): void {
+  if (pinned.length === 0) {
     return;
   }
-  const restoreClasses = (): void => {
-    for (const name of missingClasses(classes, span.classList)) {
+  const restore = (): void => {
+    for (const name of missingClasses(pinned, span.classList)) {
       span.classList.add(name);
     }
   };
-  restoreClasses();
-  new MutationObserver(restoreClasses).observe(span, {
-    attributeFilter: ['class'],
-    attributes: true,
-  });
+  restore();
+  new MutationObserver(restore).observe(span, { attributeFilter: ['class'], attributes: true });
 }
 
-function buildOpenButton(site: GradeSite, span: HTMLElement, realGrade: string): HTMLElement {
+function buildOpenButton(site: GradeSite, span: HTMLElement, grade: string): HTMLElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = 'Open case';
@@ -33,52 +31,52 @@ function buildOpenButton(site: GradeSite, span: HTMLElement, realGrade: string):
   button.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
-    openCaseOverlay(site, span, realGrade);
+    openCaseOverlay(site, span, grade);
   });
   return button;
 }
 
 function markSpan(site: GradeSite, span: HTMLElement): void {
-  if (typeof span.dataset[MARKED_ATTRIBUTE] === 'string') {
+  if (typeof span.dataset[MARK] === 'string') {
     return;
   }
-  const realGrade = span.textContent.trim();
-  if (realGrade === '') {
+  const grade = span.textContent.trim();
+  if (grade === '') {
     return;
   }
-  span.dataset[MARKED_ATTRIBUTE] = 'true';
+  span.dataset[MARK] = 'true';
 
-  const pageClasses = [...span.classList];
+  const pinned = [...span.classList];
   span.replaceChildren();
-  keepPageClasses(span, pageClasses);
+  pinClasses(span, pinned);
 
-  const shadow = span.attachShadow({ mode: 'open' });
+  const root = span.attachShadow({ mode: 'open' });
   const style = document.createElement('style');
   style.textContent = OPEN_BUTTON_CSS;
-  shadow.append(style, buildOpenButton(site, span, realGrade), document.createElement('slot'));
+  root.append(style, buildOpenButton(site, span, grade), document.createElement('slot'));
 }
 
-function gradeSpansIn(site: GradeSite, node: Node): HTMLElement[] {
+function spansWithin(site: GradeSite, node: Node): HTMLElement[] {
   if (!(node instanceof Element)) {
     return [];
   }
-  const nested = [...node.querySelectorAll<HTMLElement>(site.gradeSelector)];
-  const isSpan = node instanceof HTMLElement && node.matches(site.gradeSelector);
-  return isSpan ? [node, ...nested] : nested;
+  const descendants = [...node.querySelectorAll<HTMLElement>(site.gradeSelector)];
+  const self = node instanceof HTMLElement && node.matches(site.gradeSelector);
+  return self ? [node, ...descendants] : descendants;
 }
 
-function changedSpans(site: GradeSite, mutation: MutationRecord): HTMLElement[] {
+function spansTouchedBy(site: GradeSite, mutation: MutationRecord): HTMLElement[] {
   const { target } = mutation;
   const element = target instanceof Element ? target : target.parentElement;
   const owner = element?.closest<HTMLElement>(site.gradeSelector) ?? null;
-  const added = [...mutation.addedNodes].flatMap((node) => gradeSpansIn(site, node));
+  const added = [...mutation.addedNodes].flatMap((node) => spansWithin(site, node));
   return owner ? [owner, ...added] : added;
 }
 
-function markChanged(site: GradeSite, mutations: readonly MutationRecord[]): void {
+function handleMutations(site: GradeSite, mutations: readonly MutationRecord[]): void {
   for (const mutation of mutations) {
-    if (!isInsideOverlay(mutation.target)) {
-      for (const span of changedSpans(site, mutation)) {
+    if (!isInOverlay(mutation.target)) {
+      for (const span of spansTouchedBy(site, mutation)) {
         markSpan(site, span);
       }
     }
@@ -90,6 +88,6 @@ export function observeGrades(site: GradeSite): void {
     markSpan(site, span);
   }
   new MutationObserver((mutations) => {
-    markChanged(site, mutations);
+    handleMutations(site, mutations);
   }).observe(document.body, { characterData: true, childList: true, subtree: true });
 }

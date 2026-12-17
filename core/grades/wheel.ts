@@ -6,22 +6,30 @@ export interface Wheel {
   readonly passAlternatives: readonly PassKey[];
 }
 
+function letterWheel(alternatives: readonly PassKey[]): Wheel {
+  return { finalKey: 'F', passAlternatives: alternatives };
+}
+
+function passKeysOf(labels: readonly string[], vocabulary: GradeVocabulary): PassKey[] {
+  return labels.flatMap((label) => {
+    const key = vocabulary.passKeyForScaleLabel(label);
+    return key === null ? [] : [key];
+  });
+}
+
 export function wheelFromScaleLabels(
   labels: readonly string[] | null,
   fallbackAlternatives: readonly PassKey[],
   vocabulary: GradeVocabulary,
 ): Wheel {
   const scale = labels ?? [];
-  const scalePassKeys = scale
-    .map((label) => vocabulary.passKeyForScaleLabel(label))
-    .filter((key): key is PassKey => key !== null);
   if (scale.some((label) => isLetterGrade(label.trim()))) {
-    return { finalKey: 'F', passAlternatives: fallbackAlternatives };
+    return letterWheel(fallbackAlternatives);
   }
-  if (scalePassKeys.length > 0) {
-    return { finalKey: 'fail', passAlternatives: scalePassKeys };
-  }
-  return { finalKey: 'F', passAlternatives: fallbackAlternatives };
+  const passKeys = passKeysOf(scale, vocabulary);
+  return passKeys.length > 0
+    ? { finalKey: 'fail', passAlternatives: passKeys }
+    : letterWheel(fallbackAlternatives);
 }
 
 export async function resolveWheel(

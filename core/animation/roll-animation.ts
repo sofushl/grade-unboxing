@@ -19,12 +19,12 @@ export interface CaseRollContext {
   readonly artworkUrl: (key: CardKey) => string;
 }
 
-function requireElement(root: ParentNode, selector: string): HTMLElement {
-  const element = root.querySelector<HTMLElement>(selector);
-  if (!element) {
+function queryRequired(root: ParentNode, selector: string): HTMLElement {
+  const found = root.querySelector<HTMLElement>(selector);
+  if (!found) {
     throw new Error(`Grade Unboxing: missing ${selector}`);
   }
-  return element;
+  return found;
 }
 
 export class CaseRollAnimation {
@@ -46,20 +46,17 @@ export class CaseRollAnimation {
 
   public constructor(context: CaseRollContext) {
     this.context = context;
-    const { overlay } = context;
-    this.dialog = requireElement(overlay, '.case-dialog');
-    this.viewport = requireElement(overlay, '.case-viewport');
-    this.reel = requireElement(overlay, '.case-reel');
-    this.skipButton = requireElement(overlay, '.case-skip-button');
+    const { overlay, wheel, realGrade, artworkUrl } = context;
+    this.dialog = queryRequired(overlay, '.case-dialog');
+    this.viewport = queryRequired(overlay, '.case-viewport');
+    this.reel = queryRequired(overlay, '.case-reel');
+    this.skipButton = queryRequired(overlay, '.case-skip-button');
 
-    const { cards, revealIndex } = buildSequence(
-      context.wheel.finalKey,
-      context.wheel.passAlternatives,
-    );
-    for (const key of cards) {
-      this.reel.append(createReelCard(key, context.realGrade, context.artworkUrl));
+    const sequence = buildSequence(wheel.finalKey, wheel.passAlternatives);
+    for (const key of sequence.cards) {
+      this.reel.append(createReelCard(key, realGrade, artworkUrl));
     }
-    this.revealIndex = revealIndex;
+    this.revealIndex = sequence.revealIndex;
     this.reelCards = [...this.reel.querySelectorAll<HTMLElement>('.case-reel-card')];
 
     const [first, second] = this.reelCards;
@@ -73,13 +70,7 @@ export class CaseRollAnimation {
     this.skipButton.addEventListener(
       'click',
       () => {
-        if (this.revealed) {
-          if (performance.now() - this.revealedAt > CLOSE_GUARD_MS) {
-            session.abort();
-          }
-          return;
-        }
-        this.reveal();
+        this.onSkipClick();
       },
       { signal: session.signal },
     );
@@ -96,12 +87,20 @@ export class CaseRollAnimation {
     this.reel.getBoundingClientRect();
     this.reel.style.transition = '';
     this.skipButton.focus();
-    this.timer = setTimeout(
-      () => {
-        this.advance();
-      },
-      START_DELAY_MS + stepDelay(0, this.revealIndex, this.endStepMs),
-    );
+    const firstDelay = stepDelay(0, this.revealIndex, this.endStepMs);
+    this.timer = setTimeout(() => {
+      this.advance();
+    }, START_DELAY_MS + firstDelay);
+  }
+
+  private onSkipClick(): void {
+    if (!this.revealed) {
+      this.reveal();
+      return;
+    }
+    if (performance.now() - this.revealedAt > CLOSE_GUARD_MS) {
+      this.context.session.abort();
+    }
   }
 
   private centerOn(position: number): void {
@@ -134,22 +133,23 @@ export class CaseRollAnimation {
     if (this.revealed || this.context.session.signal.aborted) {
       return;
     }
+    const { span, realGrade, sound, session } = this.context;
     this.revealed = true;
     this.revealedAt = performance.now();
     clearTimeout(this.timer);
     this.skipButton.textContent = 'Close';
     this.centerOn(this.revealIndex);
 
-    this.context.span.textContent = this.context.realGrade;
-    this.context.span.classList.add('grade-revealed');
+    span.textContent = realGrade;
+    span.classList.add('grade-revealed');
     const winner = this.reelCards[this.revealIndex];
     if (winner) {
       winner.classList.add('is-winner');
       burstConfetti(this.viewport, this.dialog);
     }
-    this.context.sound.reveal();
+    sound.reveal();
     this.timer = setTimeout(() => {
-      this.context.session.abort();
+      session.abort();
     }, CONFETTI_LIFETIME_MS);
   }
 }
