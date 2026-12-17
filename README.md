@@ -1,6 +1,11 @@
 # Grade Unboxing
 
-Browser extension (Chrome and Firefox, built with WXT) that hides grades on https://fsweb.no/studentweb/resultater.jsf and replaces each one with an "Open case" button. Opening the case plays a case-opening animation and reveals the grade.
+Browser extension (Chrome and Firefox, built with WXT) that hides grades and replaces each one with an "Open case" button. Opening the case plays a case-opening animation and reveals the grade.
+
+Supported sites:
+
+- **studentweb:** https://fsweb.no/studentweb/resultater.jsf
+- **Inspera:** https://*.inspera.no/ (the grade text is covered with a case card)
 
 > [!NOTE]
 > **[AI:X](https://0rwx.com/)** AI is used to write and edit code for this extension. However, strict linting and testing rules keep the code quality high, and every change is tested in real use before it is merged.
@@ -48,14 +53,13 @@ Notes:
 - `entrypoints/content/` content script entry
 - `core/` site-independent code: the roll, overlay, sound and confetti (`core/animation/`), grade classification and the wheel (`core/grades/`), and grade detection (`core/detect/`)
 - `sites/studentweb/` everything specific to studentweb: selectors, the scale request and the page-hiding styles
-- `public/assets/grades/` grade card artwork
-- `build/icon.svg` extension icon source. `build/render-icons.ts` renders it to PNG (16, 32, 48, 96, 128 px) at build time
+- `sites/inspera/` everything specific to Inspera: selectors, the grade text and the grade card wrapper
+- `build/` build-time helpers: they generate the grade card artwork into `public/` (gitignored) and render the extension icon (`build/icon.svg`) to PNG sizes
 - `wxt.config.ts` manifest settings
 
 ---
 
 > [!IMPORTANT]
 >
-> - Icons are rendered during `build` and `zip` only. `bun run dev` does not create them, so the toolbar icon may be missing in development mode.
 > - **Gecko ID is a placeholder:** `grade-unboxing@example.com`, looking into releasing on marketplace until then it will remain.
 > - **Licensing:** Contributions are accepted under the [CLA](CLA.md). Some older code still has authors who hold copyright over their parts. The goal is to replace those parts over time, so that the whole project falls under the new CLA. The CLA states intent only. It is not legal ground, because the code is TypeScript and has heavy AI involvement.
