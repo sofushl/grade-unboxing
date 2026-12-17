@@ -16,12 +16,13 @@ const ARTWORK_PATHS = {
 } as const;
 
 type ArtworkKey = keyof typeof ARTWORK_PATHS;
+type ArtworkPath = (typeof ARTWORK_PATHS)[ArtworkKey];
 
 function isArtworkKey(key: string): key is ArtworkKey {
   return Object.hasOwn(ARTWORK_PATHS, key);
 }
 
-export function artworkPath(key: string): (typeof ARTWORK_PATHS)[ArtworkKey] {
+export function artworkPath(key: string): ArtworkPath {
   if (!isArtworkKey(key)) {
     throw new Error(`Grade Unboxing: no artwork for ${key}`);
   }
