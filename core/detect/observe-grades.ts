@@ -1,41 +1,36 @@
 import { openCase } from '../animation/case-animation';
+import { missingClasses } from './page-classes';
 import type { GradeSite } from '../site';
 import OPEN_BUTTON_CSS from './open-button.css?raw';
 
-const PROCESSED_ATTRIBUTE = 'gradeMarked';
+const MARKED_ATTRIBUTE = 'gradeMarked';
+const WATCH_OPTIONS: MutationObserverInit = {
+  characterData: true,
+  childList: true,
+  subtree: true,
+};
 
-function keepClasses(span: HTMLElement, classes: readonly string[]): void {
+function isInsideOverlay(node: Node): boolean {
+  return node instanceof Element && node.closest('.case-overlay') !== null;
+}
+
+function keepPageClasses(span: HTMLElement, classes: readonly string[]): void {
   if (classes.length === 0) {
     return;
   }
-  const restore = (): void => {
-    for (const name of classes) {
-      if (!span.classList.contains(name)) {
-        span.classList.add(name);
-      }
+  const restoreClasses = (): void => {
+    for (const name of missingClasses(classes, span.classList)) {
+      span.classList.add(name);
     }
   };
-  restore();
-  new MutationObserver(restore).observe(span, { attributeFilter: ['class'], attributes: true });
+  restoreClasses();
+  new MutationObserver(restoreClasses).observe(span, {
+    attributeFilter: ['class'],
+    attributes: true,
+  });
 }
 
-function replaceGrade(site: GradeSite, span: HTMLElement): void {
-  if (typeof span.dataset[PROCESSED_ATTRIBUTE] === 'string') {
-    return;
-  }
-  const realGrade = span.textContent.trim();
-  if (realGrade === '') {
-    return;
-  }
-  span.dataset[PROCESSED_ATTRIBUTE] = 'true';
-
-  const pageClasses = [...span.classList];
-  span.replaceChildren();
-  keepClasses(span, pageClasses);
-
-  const root = span.attachShadow({ mode: 'open' });
-  const style = document.createElement('style');
-  style.textContent = OPEN_BUTTON_CSS;
+function buildOpenButton(site: GradeSite, span: HTMLElement, realGrade: string): HTMLElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = 'Open case';
@@ -45,32 +40,63 @@ function replaceGrade(site: GradeSite, span: HTMLElement): void {
     event.stopPropagation();
     openCase(site, span, realGrade);
   });
-  root.append(style, button, document.createElement('slot'));
+  return button;
+}
+
+function markSpan(site: GradeSite, span: HTMLElement): void {
+  if (typeof span.dataset[MARKED_ATTRIBUTE] === 'string') {
+    return;
+  }
+  const realGrade = span.textContent.trim();
+  if (realGrade === '') {
+    return;
+  }
+  span.dataset[MARKED_ATTRIBUTE] = 'true';
+
+  const pageClasses = [...span.classList];
+  span.replaceChildren();
+  keepPageClasses(span, pageClasses);
+
+  const shadow = span.attachShadow({ mode: 'open' });
+  const style = document.createElement('style');
+  style.textContent = OPEN_BUTTON_CSS;
+  shadow.append(style, buildOpenButton(site, span, realGrade), document.createElement('slot'));
+}
+
+export class GradeWatcher {
+  private readonly site: GradeSite;
+  private frameId: number | null = null;
+
+  public constructor(site: GradeSite) {
+    this.site = site;
+  }
+
+  public start(): void {
+    this.markAllGrades();
+    new MutationObserver((mutations) => {
+      if (mutations.some((mutation) => !isInsideOverlay(mutation.target))) {
+        this.scheduleScan();
+      }
+    }).observe(document.body, WATCH_OPTIONS);
+  }
+
+  private markAllGrades(): void {
+    for (const span of document.querySelectorAll<HTMLElement>(this.site.gradeSelector)) {
+      markSpan(this.site, span);
+    }
+  }
+
+  private scheduleScan(): void {
+    if (this.frameId !== null) {
+      return;
+    }
+    this.frameId = requestAnimationFrame(() => {
+      this.frameId = null;
+      this.markAllGrades();
+    });
+  }
 }
 
 export function observeGrades(site: GradeSite): void {
-  const scan = (): void => {
-    for (const span of document.querySelectorAll<HTMLElement>(site.gradeSelector)) {
-      replaceGrade(site, span);
-    }
-  };
-
-  let scanScheduled = false;
-  const scheduleScan = (): void => {
-    if (scanScheduled) {
-      return;
-    }
-    scanScheduled = true;
-    requestAnimationFrame(() => {
-      scanScheduled = false;
-      scan();
-    });
-  };
-
-  scan();
-  new MutationObserver(scheduleScan).observe(document.body, {
-    characterData: true,
-    childList: true,
-    subtree: true,
-  });
+  new GradeWatcher(site).start();
 }
