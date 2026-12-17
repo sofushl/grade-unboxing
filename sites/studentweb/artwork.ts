@@ -17,13 +17,12 @@ const ARTWORK_PATHS = {
 } as const;
 
 type ArtworkKey = keyof typeof ARTWORK_PATHS;
-type ArtworkPath = (typeof ARTWORK_PATHS)[ArtworkKey];
 
 function isArtworkKey(key: string): key is ArtworkKey {
   return Object.hasOwn(ARTWORK_PATHS, key);
 }
 
-export function artworkPath(key: string): ArtworkPath {
+export function artworkPath(key: string): string {
   if (!isArtworkKey(key)) {
     throw new Error(`Grade Unboxing: no artwork for ${key}`);
   }
@@ -31,5 +30,5 @@ export function artworkPath(key: string): ArtworkPath {
 }
 
 export function studentwebArtworkUrl(key: string): string {
-  return browser.runtime.getURL(artworkPath(key));
+  return new URL(artworkPath(key), browser.runtime.getURL('/')).href;
 }
