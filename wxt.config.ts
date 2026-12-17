@@ -23,7 +23,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
     name: 'Grade Unboxing',
     web_accessible_resources: [
       {
-        matches: ['https://fsweb.no/*'],
+        matches: ['https://fsweb.no/*', 'https://*.inspera.no/*'],
         resources: ['assets/grades/*'],
       },
     ],
