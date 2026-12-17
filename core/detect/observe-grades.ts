@@ -4,11 +4,6 @@ import type { GradeSite } from '../site';
 import OPEN_BUTTON_CSS from './styles/open-button.css?raw';
 
 const MARKED_ATTRIBUTE = 'gradeMarked';
-const WATCH_OPTIONS: MutationObserverInit = {
-  characterData: true,
-  childList: true,
-  subtree: true,
-};
 
 function isInsideOverlay(node: Node): boolean {
   return node instanceof Element && node.closest('.case-overlay') !== null;
@@ -63,40 +58,38 @@ function markSpan(site: GradeSite, span: HTMLElement): void {
   shadow.append(style, buildOpenButton(site, span, realGrade), document.createElement('slot'));
 }
 
-export class GradeWatcher {
-  private readonly site: GradeSite;
-  private frameId: number | null = null;
-
-  public constructor(site: GradeSite) {
-    this.site = site;
+function gradeSpansIn(site: GradeSite, node: Node): HTMLElement[] {
+  if (!(node instanceof Element)) {
+    return [];
   }
+  const nested = [...node.querySelectorAll<HTMLElement>(site.gradeSelector)];
+  const isSpan = node instanceof HTMLElement && node.matches(site.gradeSelector);
+  return isSpan ? [node, ...nested] : nested;
+}
 
-  public start(): void {
-    this.markAllGrades();
-    new MutationObserver((mutations) => {
-      if (mutations.some((mutation) => !isInsideOverlay(mutation.target))) {
-        this.scheduleScan();
+function changedSpans(site: GradeSite, mutation: MutationRecord): HTMLElement[] {
+  const { target } = mutation;
+  const element = target instanceof Element ? target : target.parentElement;
+  const owner = element?.closest<HTMLElement>(site.gradeSelector) ?? null;
+  const added = [...mutation.addedNodes].flatMap((node) => gradeSpansIn(site, node));
+  return owner ? [owner, ...added] : added;
+}
+
+function markChanged(site: GradeSite, mutations: readonly MutationRecord[]): void {
+  for (const mutation of mutations) {
+    if (!isInsideOverlay(mutation.target)) {
+      for (const span of changedSpans(site, mutation)) {
+        markSpan(site, span);
       }
-    }).observe(document.body, WATCH_OPTIONS);
-  }
-
-  private markAllGrades(): void {
-    for (const span of document.querySelectorAll<HTMLElement>(this.site.gradeSelector)) {
-      markSpan(this.site, span);
     }
-  }
-
-  private scheduleScan(): void {
-    if (this.frameId !== null) {
-      return;
-    }
-    this.frameId = requestAnimationFrame(() => {
-      this.frameId = null;
-      this.markAllGrades();
-    });
   }
 }
 
 export function observeGrades(site: GradeSite): void {
-  new GradeWatcher(site).start();
+  for (const span of document.querySelectorAll<HTMLElement>(site.gradeSelector)) {
+    markSpan(site, span);
+  }
+  new MutationObserver((mutations) => {
+    markChanged(site, mutations);
+  }).observe(document.body, { characterData: true, childList: true, subtree: true });
 }
