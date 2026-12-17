@@ -45,8 +45,9 @@ Notes:
 
 ## Layout
 
-- `entrypoints/content/` content script entry and stylesheet
-- `lib/` grade detection (`grades`, `histogram`, `wheel`), card sequencing (`sequence`), the roll and overlay (`case-animation`, `case-roll`), sound and confetti
+- `entrypoints/content/` content script entry
+- `core/` site-independent code: the roll, overlay, sound and confetti (`core/animation/`), grade classification and the wheel (`core/grades/`), and grade detection (`core/detect/`)
+- `sites/studentweb/` everything specific to studentweb: selectors, the scale request and the page-hiding styles
 - `public/assets/grades/` grade card artwork
 - `build/icon.svg` extension icon source. `build/render-icons.ts` renders it to PNG (16, 32, 48, 96, 128 px) at build time
 - `wxt.config.ts` manifest settings
