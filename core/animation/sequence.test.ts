@@ -15,7 +15,7 @@ function runs<T>(produce: () => T): T[] {
 
 describe('buildSequence', () => {
   test('places the final card at the reveal index for every key type', () => {
-    const finals: Array<CardKey | null> = ['C', 'passB', 'fail', null];
+    const finals: CardKey[] = ['C', 'passB', 'fail', 'unknown'];
     for (const finalKey of finals) {
       for (const sequence of runs(() => buildSequence(finalKey, ['passB']))) {
         expect(sequence.cards[sequence.revealIndex]).toBe(finalKey);
@@ -41,7 +41,7 @@ describe('buildSequence', () => {
     for (const sequence of runs(() => buildSequence('D', ['passB']))) {
       const filler = sequence.cards.filter((_, index) => index !== sequence.revealIndex);
       for (const card of filler) {
-        expect(letters.includes(card ?? '')).toBe(true);
+        expect(letters.includes(card)).toBe(true);
       }
     }
   });
@@ -51,7 +51,7 @@ describe('buildSequence', () => {
     const alternatives: readonly PassKey[] = ['passG'];
     for (const sequence of runs(() => buildSequence('passG', alternatives))) {
       for (const card of sequence.cards) {
-        expect(card === 'fail' || passes.includes(card ?? '')).toBe(true);
+        expect(card === 'fail' || passes.includes(card)).toBe(true);
       }
     }
   });
@@ -61,6 +61,19 @@ describe('buildSequence', () => {
     for (const sequence of runs(() => buildSequence('fail', alternatives))) {
       for (const card of sequence.cards) {
         expect(card === 'fail' || card === 'passG').toBe(true);
+      }
+    }
+  });
+});
+
+describe('buildSequence for an unknown grade', () => {
+  test('fills an unknown result with letters only, then lands on the unknown card', () => {
+    const letters: readonly string[] = LETTER_GRADES;
+    for (const sequence of runs(() => buildSequence('unknown', ['passB']))) {
+      expect(sequence.cards[sequence.revealIndex]).toBe('unknown');
+      const filler = sequence.cards.filter((_, index) => index !== sequence.revealIndex);
+      for (const card of filler) {
+        expect(letters.includes(card)).toBe(true);
       }
     }
   });

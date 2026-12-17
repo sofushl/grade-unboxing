@@ -15,3 +15,23 @@
   button.statistikkButton {
   display: none;
 }
+
+tr:has(.col6Resultat .infoLinje span[data-grade-marked]:not(.grade-revealed))
+  .col7Studiepoeng
+  > span {
+  font-size: 0;
+}
+
+tr:has(.col6Resultat .infoLinje span[data-grade-marked]:not(.grade-revealed))
+  .col7Studiepoeng
+  > span::after {
+  content: '?';
+  font-size: initial;
+}
+
+tr:has(.col6Resultat .infoLinje > span:not(.vurderingsdelInfo)):not(
+    :has(.col6Resultat .infoLinje > span.grade-revealed)
+  )
+  .col7Studiepoeng:not(:has(span))::after {
+  content: '?';
+}

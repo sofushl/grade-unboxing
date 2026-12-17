@@ -1,8 +1,8 @@
-import { isLetterGrade } from './card-model';
+import { isLetterGrade, UNKNOWN_KEY } from './card-model';
 import type { CardKey, GradeVocabulary, PassKey } from './card-model';
 
 export interface Wheel {
-  readonly finalKey: CardKey | null;
+  readonly finalKey: CardKey;
   readonly passAlternatives: readonly PassKey[];
 }
 
@@ -39,7 +39,7 @@ export async function resolveWheel(
 ): Promise<Wheel> {
   const classification = vocabulary.classifyGradeText(realGrade);
   if (classification === null) {
-    return { finalKey: null, passAlternatives: vocabulary.defaultPassAlternatives };
+    return { finalKey: UNKNOWN_KEY, passAlternatives: vocabulary.defaultPassAlternatives };
   }
   if (classification.kind === 'resolved') {
     return { finalKey: classification.key, passAlternatives: classification.passAlternatives };
